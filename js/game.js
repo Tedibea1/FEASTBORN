@@ -2669,8 +2669,19 @@
     if(establishmentIsOpen(wanted))return wanted;
     return Object.keys(TRAINING_ACTIVITIES).find(key=>establishmentIsOpen(key))||null;
   }
+  // Répartition fixe des neuf guildes : trois par morphologie.
+  // Les identifiants restent inchangés pour mettre aussi à jour les parties existantes.
+  const GUILD_MORPH_PREFERENCES=Object.freeze({
+    guild_1:'frail',guild_2:'obese',guild_3:'muscle',
+    guild_4:'muscle',guild_5:'frail',guild_6:'muscle',
+    guild_7:'obese',guild_8:'frail',guild_9:'obese'
+  });
   function guildMorphPreference(g){
-    if(!MORPHS[g?.morphPreference])g.morphPreference=MORPH_KEYS[stableGearHash(String(g.id)+'-doctrine-physique')%MORPH_KEYS.length];
+    if(Object.hasOwn(GUILD_MORPH_PREFERENCES,g.id)){
+      g.morphPreference=GUILD_MORPH_PREFERENCES[g.id];
+    }else if(!MORPHS[g.morphPreference]){
+      g.morphPreference=MORPH_KEYS[stableGearHash(String(g.id)+'-doctrine-physique')%MORPH_KEYS.length];
+    }
     return g.morphPreference;
   }
   function memberMorphDirective(npc){
