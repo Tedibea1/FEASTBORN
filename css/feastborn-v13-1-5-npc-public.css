@@ -1,0 +1,63 @@
+/* FEASTBORN V13.1.5 — Fiche PNJ publique, calquée sur la fiche du joueur.
+   Les autres interfaces restent inchangées. */
+#npcProfileOverlay .npc-profile-dialog{
+  box-sizing:border-box;width:min(1350px,calc(100vw - 36px));
+  max-height:calc(100dvh - 36px);overflow:hidden;
+  display:flex;flex-direction:column;
+  background:#211611;
+}
+#npcProfileOverlay .npc-profile-topbar{position:relative;top:auto;flex:0 0 auto;min-height:52px;box-sizing:border-box}
+#npcProfileContent{padding:18px 20px 22px;overflow-y:auto;min-height:0;scrollbar-color:#93694f #3f2b1e}
+.fb-npc-public-sheet{display:grid;grid-template-columns:minmax(300px,43%) minmax(0,1fr);gap:22px;align-items:center}
+.fb-npc-public-art{
+  box-sizing:border-box;min-width:0;width:min(100%,538px);aspect-ratio:1/1;
+  justify-self:center;display:flex;align-items:center;justify-content:center;
+  padding:12px;border:1px solid #604432;border-radius:13px;
+  background:linear-gradient(150deg,#271a13 0%,#180f0c 75%);
+}
+.fb-npc-public-art .npc-profile-large-portrait.fb-npc-public-sprite{
+  display:block;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;
+  aspect-ratio:1/1;flex:none;border:1px solid #826044;border-radius:10px;
+  background:#140d0b;object-fit:contain;object-position:center;
+  box-shadow:0 12px 24px #0008;
+}
+.fb-npc-public-information{min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:9px 2px 5px 0}
+.fb-npc-public-information h3{
+  margin:0 0 10px;padding:0 0 10px;
+  border-bottom:1px solid #73503a;color:#e5b985;
+  font-size:15px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;
+}
+.fb-npc-public-list{display:grid;gap:0;margin:0;padding:0;min-width:0}
+.fb-npc-public-row{
+  display:grid;grid-template-columns:minmax(120px,38%) minmax(0,1fr);align-items:center;
+  gap:8px;min-height:50px;padding:7px 3px;border-bottom:1px solid #4b3225a6;
+}
+.fb-npc-public-row dt{font-size:13px;color:#d7bda9;font-weight:550}
+.fb-npc-public-row dd{
+  min-width:0;margin:0;text-align:right;color:#f5e2cb;
+  font-size:14px;font-weight:750;overflow-wrap:anywhere;
+}
+.fb-npc-public-row dd strong{font-family:Georgia,serif;font-size:19px;font-weight:750;color:#f9e9d3}
+.fb-npc-public-row .npc-profile-status{
+  padding:0;background:none;border:0;border-radius:0;
+  color:#f5e2cb;font-size:14px;font-weight:750;
+}
+.fb-npc-public-row .rank-token{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center}
+.fb-npc-public-traits dd{color:#ebc38f}
+@media(max-width:980px){
+  .fb-npc-public-sheet{grid-template-columns:minmax(240px,41%) minmax(0,1fr);gap:15px}
+  .fb-npc-public-row{grid-template-columns:minmax(115px,40%) minmax(0,1fr);min-height:44px}
+}
+@media(max-width:720px){
+  #npcProfileOverlay .npc-profile-dialog{width:calc(100vw - 14px);max-height:calc(100dvh - 14px)}
+  #npcProfileContent{padding:12px}
+  .fb-npc-public-sheet{grid-template-columns:minmax(0,1fr);gap:17px}
+  .fb-npc-public-art{width:min(100%,440px)}
+  .fb-npc-public-information{padding:0 2px 8px}
+  .fb-npc-public-row{min-height:42px}
+}
+@media(max-width:430px){
+  .fb-npc-public-row{grid-template-columns:minmax(96px,42%) minmax(0,1fr)}
+  .fb-npc-public-row dt{font-size:11px}
+  .fb-npc-public-row dd{font-size:12px}
+}

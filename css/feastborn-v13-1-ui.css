@@ -1,0 +1,186 @@
+/* FEASTBORN V13.1.1 — les portraits agrandis restent, sauf Guilde > Membres restauré.
+   Chargé en dernier pour conserver la palette Chocolat intense et les règles de carte 3D. */
+:root{--fb-ui-bg:#140e0c;--fb-ui-panel:#251912;--fb-ui-panel2:#332218;--fb-ui-gold:#d4a17a;--fb-ui-bright:#f5e7d4;--fb-ui-rule:#72513c}
+
+/* La fenêtre de fiche est suffisamment large pour admirer l'illustration complète. */
+body.desktop-mode .main-content>#page-dashboard{width:min(1280px,calc(100vw - 36px));height:min(840px,calc(100vh - 150px))}
+body.desktop-mode #page-dashboard .cv-layout.cv-v151{max-width:none;width:100%;padding:3px 9px 24px}
+body.desktop-mode #page-dashboard .cv-profile-top{
+  display:grid;grid-template-columns:minmax(285px,345px) minmax(0,1fr);
+  gap:23px;align-items:start;min-width:0;
+  padding:8px 0 18px;border-bottom:1px solid var(--fb-ui-rule)
+}
+body.desktop-mode #page-dashboard .cv-portrait-control.fb-hero-gallery{
+  width:100%!important;max-width:none!important;margin:0;padding:13px;
+  border:1px solid #856147;border-radius:17px;
+  background:linear-gradient(160deg,#3c291b 0%,#211610 50%,#1a110d 100%);
+  box-shadow:0 16px 34px #0005,inset 0 1px 0 #a57b5033;
+  align-self:start;position:relative;
+}
+#page-dashboard .fb-hero-gallery-top{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:0 2px 12px;color:#dfb77e;font-size:10px;font-weight:900;letter-spacing:1.8px;
+}
+#page-dashboard .fb-hero-rank{
+  display:grid;place-items:center;border-radius:7px;min-width:32px;min-height:29px;
+  font-size:14px;letter-spacing:0;background:#2a1c14;border:1px solid #b49268;color:#fff1cf
+}
+#page-dashboard .fb-hero-gallery .cv-avatar{
+  display:block;width:100%!important;height:auto!important;aspect-ratio:1/1;
+  border:2px solid #97704e;border-radius:12px;overflow:hidden;
+  background:#1b110c;box-shadow:0 4px 21px #0009;
+}
+#page-dashboard .fb-hero-gallery .cv-avatar .cv-portrait{
+  display:block;width:100%;height:100%;border-radius:0;object-fit:cover
+}
+#page-dashboard .fb-hero-gallery-caption{
+  display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;
+  padding:15px 6px 11px;border-bottom:1px solid #72503b;
+}
+#page-dashboard .fb-hero-gallery-caption strong{
+  color:var(--fb-ui-bright);font-family:Georgia,serif;font-size:21px;line-height:1.25
+}
+#page-dashboard .fb-hero-gallery-caption span{font-size:12px;color:#dcc4b5}
+#page-dashboard .fb-hero-gallery-traits{
+  display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0 0;
+}
+#page-dashboard .fb-hero-gallery-traits span{
+  display:flex;align-items:center;justify-content:center;min-width:0;
+  padding:9px 4px;border-radius:8px;font-size:11px;font-weight:800;text-align:center;
+  color:#f6ddb3;background:#39271c;border:1px solid #674833;
+}
+#page-dashboard .fb-sprite-note{max-width:none;padding-top:8px;line-height:1.5;color:#bba191;font-size:10px}
+#page-dashboard .cv-profile-main{min-width:0;padding:6px 0 0}
+#page-dashboard .cv-person-head h2{
+  color:#f4dfc7;font-family:Georgia,serif;font-size:19px!important;
+  font-weight:750;letter-spacing:.2px
+}
+#page-dashboard .fb-char-stats,#page-dashboard .fb-satiety-panel{
+  background:linear-gradient(160deg,#2c1d15,#241811);
+  border:1px solid #654731;border-radius:11px;padding:12px 14px;margin-top:11px;
+}
+#page-dashboard .fb-char-stats h3{font-size:14px;color:#ead4bd}
+#page-dashboard .fb-morph-cv{margin-top:10px}
+#page-dashboard .fb-satiety-panel{margin-top:10px}
+#page-dashboard .cv-context-note{font-size:11px;line-height:1.5;margin:12px 0 0}
+#page-dashboard .cv-compact-section{padding-top:14px}
+#page-dashboard .cv-compact-section-title{border-bottom-color:#684b37}
+
+/* Fiche détaillée des PNJ : l'image reste visible pendant la lecture des stats. */
+.npc-profile-dialog{width:min(1110px,calc(100vw - 32px));max-height:calc(100dvh - 34px);background:#211611}
+#npcProfileContent{padding:22px 24px 28px}
+.fb-npc-spotlight{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:23px;align-items:start}
+.fb-npc-portrait-panel{
+  padding:13px;background:linear-gradient(160deg,#39271b,#1c120e);
+  border:1px solid #815d44;border-radius:14px;position:sticky;top:55px;
+  box-shadow:0 14px 27px #0006;
+}
+.fb-npc-portrait-label{font-size:10px;letter-spacing:1.4px;font-weight:900;color:#d8ad78;margin-bottom:12px;text-align:center}
+.fb-npc-portrait-panel .npc-profile-large-portrait.feastborn-sprite{
+  width:100%;height:auto;aspect-ratio:1/1;max-width:none;max-height:none;
+  border-radius:10px;border:1px solid #a47c5d;object-fit:cover;
+}
+.fb-npc-portrait-caption{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;margin-top:14px;text-align:center}
+.fb-npc-portrait-caption b{font-family:Georgia,serif;font-size:18px;color:#fff0dd}
+.fb-npc-portrait-caption>span:not(.rank-token){font-size:12px;color:#d8bca9}
+.fb-npc-portrait-panel>small{display:block;text-align:center;font-size:10px;line-height:1.5;margin:11px 0 0;color:#bea797}
+.fb-npc-information{min-width:0}
+.fb-npc-information .npc-profile-identity{display:block;margin-bottom:15px}
+.fb-npc-information .npc-profile-heading h2{font-size:32px}
+.fb-npc-information .npc-profile-facts{margin-bottom:17px;gap:8px}
+.fb-npc-information .npc-profile-facts strong{font-size:19px}
+.fb-npc-information .npc-profile-section{margin-bottom:18px}
+.fb-npc-information .npc-profile-bottom{gap:18px}
+.fb-npc-information .npc-profile-equipment{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+/* Escouade : de vrais portraits de groupe plutôt que de mini icônes. */
+#page-association #teamMembers.team-members{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;align-items:stretch;
+}
+#page-association #teamMembers .fb-team-card{
+  display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-start;
+  min-width:0;min-height:0;padding:9px;border-radius:13px;
+  background:linear-gradient(160deg,#352319,#21160f);
+  border:1px solid #77543d;text-align:center;overflow:hidden;
+}
+#page-association #teamMembers .fb-team-card.fb-team-player{border-color:#b68c59;background:linear-gradient(155deg,#46301e,#24180f)}
+#page-association #teamMembers .fb-team-art{position:relative;width:100%;aspect-ratio:1/1;min-width:0;margin-bottom:9px}
+#page-association #teamMembers .fb-team-art .team-portrait{
+  width:100%!important;height:100%!important;max-width:none;max-height:none;flex:none!important;
+  display:block;border-radius:10px;border:1px solid #92694d;object-fit:cover;
+}
+#page-association #teamMembers .fb-team-card-rank{position:absolute;top:7px;right:7px;filter:drop-shadow(0 2px 4px #0009)}
+#page-association #teamMembers .team-member-identity{display:block;min-width:0;width:100%;flex:none}
+#page-association #teamMembers .team-member-identity strong{display:block;font-size:13px;overflow-wrap:anywhere;color:#f5e9d9}
+#page-association #teamMembers .team-member-identity small{display:block;margin-top:5px;font-size:11px;line-height:1.4;color:#cfb6a5}
+#page-association #teamMembers .team-member-stats{
+  display:block;flex:none!important;width:100%;margin-top:auto;padding-top:9px;font-size:12px;color:#edcc9e;
+}
+
+/* L'annuaire des guildes reste utilisable avant d'être recruté. */
+#page-guilds.guild-independent .fb-directory-portraits{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:9px 0 4px;
+}
+#page-guilds.guild-independent .fb-directory-portrait{
+  display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;
+  padding:6px;background:#332319;border:1px solid #654733;border-radius:9px;
+}
+#page-guilds.guild-independent .fb-directory-sprite{
+  display:block;width:100%;height:auto;aspect-ratio:1/1;max-width:none;
+  border-radius:7px;border-color:#9b795a;object-fit:cover;
+}
+#page-guilds.guild-independent .fb-directory-portrait span{
+  font-size:9px;color:#ead4c0;text-align:center;line-height:1.3;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+/* La fiche publique des guildes conserve ses portraits visibles, sans accès aux données privées. */
+.public-guild-roster .public-guild-member img{
+  width:76px;height:76px;flex:0 0 76px;border-radius:10px;
+}
+/* Classement plein écran : portraits plus grands, rang en badge inchangé. */
+#page-ranking .ranking-row{min-height:77px;padding-top:8px;padding-bottom:8px}
+#page-ranking .ranking-identity{min-width:0;gap:11px}
+#page-ranking .ranking-identity .ranking-portrait{
+  width:59px;height:59px;flex:0 0 59px;border-radius:9px;border:1px solid #916b50;
+}
+#page-ranking .ranking-identity strong{font-size:14px;color:#f6e7d6}
+#page-ranking .ranking-identity small{font-size:11px;line-height:1.4;color:#d2b7a5}
+
+/* Les popups, la carte 3D, la banque et les autres mécaniques restent inchangées. */
+@media(max-width:1100px){
+  body.desktop-mode #page-dashboard .cv-profile-top{grid-template-columns:260px minmax(0,1fr);gap:18px}
+  body.desktop-mode #page-dashboard .cv-data-grid{grid-template-columns:1fr}
+  .fb-npc-spotlight{grid-template-columns:235px minmax(0,1fr);gap:16px}
+}
+@media(max-width:780px){
+  body.desktop-mode #page-dashboard .cv-profile-top{grid-template-columns:1fr;justify-items:center}
+  body.desktop-mode #page-dashboard .cv-profile-main{width:100%}
+  body.desktop-mode #page-dashboard .cv-portrait-control.fb-hero-gallery{width:min(100%,360px)!important;max-width:none!important;margin-inline:auto}
+  #page-dashboard .cv-data-grid{grid-template-columns:1fr}
+  .fb-npc-spotlight{grid-template-columns:1fr}
+  .fb-npc-portrait-panel{width:min(100%,360px);margin:0 auto;position:static}
+  .fb-npc-portrait-panel .npc-profile-large-portrait.feastborn-sprite{width:100%;height:auto;flex:auto}
+}
+@media(max-width:570px){
+  body.desktop-mode .main-content>#page-dashboard{width:calc(100vw - 18px);height:calc(100dvh - 160px)}
+  body.desktop-mode #page-dashboard .cv-layout.cv-v151{padding:0 2px 12px}
+  body.desktop-mode #page-dashboard .cv-profile-top{gap:14px}
+  body.desktop-mode #page-dashboard .cv-portrait-control.fb-hero-gallery{width:min(100%,290px)!important;max-width:none!important;padding:10px}
+  #page-dashboard .fb-hero-gallery-caption strong{font-size:18px}
+  #npcProfileContent{padding:12px}
+  .npc-profile-dialog{width:calc(100vw - 14px)}
+  .fb-npc-portrait-panel{max-width:270px}
+  .fb-npc-information .npc-profile-facts{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #page-association #teamMembers.team-members{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  #page-association #teamMembers .fb-team-card{padding:5px}
+  #page-association #teamMembers .team-member-identity strong{font-size:11px}
+  #page-association #teamMembers .team-member-identity small{font-size:10px}
+  #page-ranking .ranking-identity .ranking-portrait{width:42px;height:42px;flex-basis:42px}
+}
+@media(max-width:380px){
+  #page-association #teamMembers.team-members{grid-template-columns:1fr}
+  #page-association #teamMembers .fb-team-art{max-width:180px;margin-inline:auto}
+}
+@media(prefers-reduced-motion:reduce){
+  #page-dashboard .fb-hero-gallery,#page-association .fb-team-card,#page-guilds .guild-member{animation:none;transition:none}
+}

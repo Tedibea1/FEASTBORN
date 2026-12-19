@@ -1,0 +1,51 @@
+/* FEASTBORN V16 — fiche publique des PNJ plus compacte.
+   Présentation uniquement : l'image source 512x512 et les données du jeu
+   ne sont ni modifiées ni redimensionnées quand la place le permet. */
+
+/* Éviter une fiche beaucoup trop large par rapport à son illustration. */
+#npcProfileOverlay .npc-profile-dialog {
+  width: min(1060px, calc(100vw - 36px));
+}
+
+#npcProfileOverlay .fb-npc-public-sheet {
+  column-gap: 20px;
+}
+
+/* Sur PC, réserver exactement 538px au panneau avec son PNG 512px :
+   538 - 2px de bordure - 24px de padding = 512px. */
+@media (min-width: 1060px) {
+  #npcProfileOverlay .fb-npc-public-sheet {
+    grid-template-columns: 538px minmax(0, 1fr);
+  }
+}
+
+/* Les données commencent juste à droite des libellés, pas au bout du panneau. */
+#npcProfileOverlay .fb-npc-public-row {
+  grid-template-columns: 148px minmax(0, 1fr);
+  column-gap: 12px;
+}
+#npcProfileOverlay .fb-npc-public-row dd {
+  text-align: left;
+  justify-self: start;
+}
+
+/* Quand la fenêtre se rétrécit, laisser de la place aux valeurs longues. */
+@media (max-width: 1059px) {
+  #npcProfileOverlay .fb-npc-public-row {
+    grid-template-columns: minmax(113px, 37%) minmax(0, 1fr);
+    column-gap: 10px;
+  }
+}
+@media (max-width: 720px) {
+  #npcProfileOverlay .npc-profile-dialog {
+    width: calc(100vw - 14px);
+  }
+  #npcProfileOverlay .fb-npc-public-row {
+    grid-template-columns: minmax(115px, 37%) minmax(0, 1fr);
+  }
+}
+@media (max-width: 430px) {
+  #npcProfileOverlay .fb-npc-public-row {
+    grid-template-columns: minmax(105px, 39%) minmax(0, 1fr);
+  }
+}

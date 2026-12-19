@@ -1,0 +1,22 @@
+/* FEASTBORN V7 : portraits de classe évolutifs, fournis par le créateur. */
+.feastborn-sprite{display:block;object-fit:cover;object-position:center;background:#2E1F16}
+.feastborn-sprite[hidden]{display:none!important}
+/* Le cadrage carré des illustrations d'origine est respecté à toutes les tailles. */
+#page-dashboard .cv-avatar .cv-portrait{aspect-ratio:1/1;object-fit:cover;object-position:center}
+#page-dashboard .cv-portrait-control{gap:8px}
+.fb-sprite-note{max-width:200px;font-size:10px;line-height:1.35;text-align:center;color:#D4BCAD}
+.npc-profile-large-portrait.feastborn-sprite{width:180px;height:180px;flex:0 0 180px;object-fit:cover}
+.feastborn-creation-sprite{margin:18px 0;align-items:center;padding:11px;border:1px solid #6A4933;border-radius:12px;background:#2C1E15}
+.feastborn-creation-sprite img{width:136px;height:136px;flex:0 0 136px;border-radius:10px;object-fit:cover}
+.feastborn-creation-sprite strong{font-size:17px;color:#ebc98e;display:block;margin-bottom:9px}
+.feastborn-creation-sprite small{font-size:12px;line-height:1.55}
+@media(max-width:720px){
+  #page-dashboard .cv-avatar{width:96px;height:96px}
+  .fb-sprite-note{font-size:9px;max-width:110px}
+  .feastborn-creation-sprite img{width:98px;height:98px;flex-basis:98px}
+  .npc-profile-large-portrait.feastborn-sprite{width:108px;height:108px;flex-basis:108px}
+}
+@media(max-width:420px){.feastborn-creation-sprite img{width:82px;height:82px;flex-basis:82px}}
+
+/* Les six sprites chétifs B/A sont au format portrait 482–483 × 543 : ne pas les recadrer. */
+img.feastborn-sprite.fb-frail-tall{object-fit:contain!important}
