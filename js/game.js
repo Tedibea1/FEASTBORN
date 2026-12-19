@@ -1523,7 +1523,6 @@
   }
   function buyInvestment(typeId){
     if(!game||!INVESTMENT_BY_ID[typeId])return;
-    if(game.raid||game.job||game.training){notify('Terminez votre activité en cours avant d’investir.');return;}
     const inv=ensureInvestments(game),def=INVESTMENT_BY_ID[typeId];
     if(inv.owned.length>=MAX_INVESTMENTS){notify('Votre portefeuille a atteint sa capacité maximale.');return;}
     if(inv.owned.filter(a=>a.typeId===typeId).length>=MAX_INVESTMENTS_PER_TYPE){notify('Vous possédez déjà trois biens de ce type.');return;}
@@ -1537,7 +1536,6 @@
   }
   function sellInvestment(id){
     if(!game)return;
-    if(game.raid||game.job||game.training){notify('Terminez votre activité avant de vendre un bien.');return;}
     const inv=ensureInvestments(game),asset=inv.owned.find(a=>a.id===id);
     if(!asset)return;
     const def=INVESTMENT_BY_ID[asset.typeId],resale=investmentResaleValue(asset.typeId);
@@ -1580,13 +1578,13 @@
     $('financeNetWealth').textContent=money(game.player.gold+(game.bank?.balance||0)+homeResaleValue()+portfolioValue-debt);
     $('investmentPortfolio').innerHTML=owned.length?owned.map(a=>{
       const def=INVESTMENT_BY_ID[a.typeId];
-      return `<article class="asset-card"><div class="asset-card-title"><span class="asset-symbol">${def.symbol}</span><div><span class="small-tag">${escapeHtml(def.kind)}</span><h3>${escapeHtml(def.name)}</h3><p class="muted tiny">Possédé depuis ${escapeHtml(formatGameDate(a.purchasedAt))}</p></div></div><div class="asset-facts"><span>Revenu net par cycle</span><strong>+${money(def.income)}</strong></div><div class="asset-facts"><span>Prochain versement</span><strong>${escapeHtml(formatGameDate(a.nextIncomeAt))}</strong></div><div class="asset-facts"><span>Revenus déjà perçus</span><strong>${money(a.incomeEarned)}</strong></div><div class="asset-facts"><span>Prix de revente (75 %)</span><strong>${money(investmentResaleValue(a.typeId))}</strong></div><button class="secondary-btn full-width" data-invest-sell="${escapeHtml(a.id)}" ${game.raid||game.job?'disabled':''}>Revendre le bien</button></article>`;
+      return `<article class="asset-card"><div class="asset-card-title"><span class="asset-symbol">${def.symbol}</span><div><span class="small-tag">${escapeHtml(def.kind)}</span><h3>${escapeHtml(def.name)}</h3><p class="muted tiny">Possédé depuis ${escapeHtml(formatGameDate(a.purchasedAt))}</p></div></div><div class="asset-facts"><span>Revenu net par cycle</span><strong>+${money(def.income)}</strong></div><div class="asset-facts"><span>Prochain versement</span><strong>${escapeHtml(formatGameDate(a.nextIncomeAt))}</strong></div><div class="asset-facts"><span>Revenus déjà perçus</span><strong>${money(a.incomeEarned)}</strong></div><div class="asset-facts"><span>Prix de revente (75 %)</span><strong>${money(investmentResaleValue(a.typeId))}</strong></div><button class="secondary-btn full-width" data-invest-sell="${escapeHtml(a.id)}">Revendre le bien</button></article>`;
     }).join(''):'<p class="shop-empty">Aucun bien locatif ni commerce pour le moment. Votre résidence principale est affichée au-dessus.</p>';
     $('investmentMarket').innerHTML=INVESTMENTS.map(def=>{
       const ownedOfType=owned.filter(a=>a.typeId===def.id).length;
       const full=owned.length>=MAX_INVESTMENTS||ownedOfType>=MAX_INVESTMENTS_PER_TYPE;
       const insufficient=game.player.gold<def.price;
-      return `<article class="asset-card market-card"><div class="asset-card-title"><span class="asset-symbol">${def.symbol}</span><div><span class="small-tag">${escapeHtml(def.kind)}</span><h3>${escapeHtml(def.name)}</h3><p>${escapeHtml(def.description)}</p></div></div><div class="asset-facts"><span>Prix d’achat</span><strong>${money(def.price)}</strong></div><div class="asset-facts"><span>Loyer NET / 2 jours</span><strong class="positive">+${money(def.income)}</strong></div><div class="asset-facts"><span>Rendement net / cycle</span><strong>${def.price?`${(def.income/def.price*100).toFixed(1).replace('.',',')} %`:'—'}</strong></div><div class="asset-facts"><span>Revente (75 %)</span><strong>${money(investmentResaleValue(def.id))}</strong></div><div class="asset-facts"><span>Déjà possédés</span><strong>${ownedOfType} / ${MAX_INVESTMENTS_PER_TYPE}</strong></div><button class="primary-btn full-width" data-invest-buy="${def.id}" ${full||insufficient||game.raid||game.job?'disabled':''}>${full?'Limite atteinte':insufficient?'Or insuffisant':'Acheter cet investissement'}</button></article>`;
+      return `<article class="asset-card market-card"><div class="asset-card-title"><span class="asset-symbol">${def.symbol}</span><div><span class="small-tag">${escapeHtml(def.kind)}</span><h3>${escapeHtml(def.name)}</h3><p>${escapeHtml(def.description)}</p></div></div><div class="asset-facts"><span>Prix d’achat</span><strong>${money(def.price)}</strong></div><div class="asset-facts"><span>Loyer NET / 2 jours</span><strong class="positive">+${money(def.income)}</strong></div><div class="asset-facts"><span>Rendement net / cycle</span><strong>${def.price?`${(def.income/def.price*100).toFixed(1).replace('.',',')} %`:'—'}</strong></div><div class="asset-facts"><span>Revente (75 %)</span><strong>${money(investmentResaleValue(def.id))}</strong></div><div class="asset-facts"><span>Déjà possédés</span><strong>${ownedOfType} / ${MAX_INVESTMENTS_PER_TYPE}</strong></div><button class="primary-btn full-width" data-invest-buy="${def.id}" ${full||insufficient?'disabled':''}>${full?'Limite atteinte':insufficient?'Or insuffisant':'Acheter cet investissement'}</button></article>`;
     }).join('');
     $('investmentHistory').innerHTML=inv.history.length?inv.history.slice(0,18).map(entry=>`<div class="history-row"><span>${escapeHtml(entry.label)}<small>${escapeHtml(formatGameDate(entry.at))}</small></span><strong class="${entry.delta<0?'expense':''}">${entry.delta<0?'−':'+'}${money(Math.abs(entry.delta))}</strong></div>`).join(''):'<p class="shop-empty">Aucune transaction immobilière pour le moment.</p>';
   }
@@ -1595,7 +1593,6 @@
     if(!game||!HOME_BY_ID[id])return;
     const p=game.player,next=HOME_BY_ID[id],current=HOME_BY_ID[p.home?.id]||HOMES[0];
     if(current.id===next.id){notify('Ce logement est déjà votre résidence principale.');return;}
-    if(game.raid||game.job||game.training){notify('Impossible de déménager pendant une activité en cours.');return;}
     const resale=homeResaleValue(current),netCost=next.price-resale;
     if(p.gold<netCost){notify(`Or insuffisant : ${Math.max(0,netCost-p.gold)} or manquants.`);return;}
     const text=`Changer de résidence ?\n\nVous vendez « ${current.name} » pour ${resale} or et achetez « ${next.name} » pour ${next.price} or.\n${netCost>=0?`Coût net : ${netCost} or`:`Gain net : ${-netCost} or`}\nConvalescence : ${current.recoverySeconds} s → ${next.recoverySeconds} s.`;
@@ -1645,7 +1642,6 @@
   }
   function bankTransfer(direction){
     if(!game||game.gameOver)return;
-    if(game.raid||game.job||game.training){notify('Opération bancaire indisponible pendant une activité.');return;}
     const amount=parseBankAmount();if(!amount)return;
     const b=ensureBank(game);
     if(direction==='deposit'){
@@ -1662,7 +1658,6 @@
   function takeLoan(amount){
     if(!game||game.gameOver)return;
     const offer=BANK_LOAN_OFFERS.find(x=>x.amount===amount);if(!offer)return;
-    if(game.raid||game.job||game.training){notify('Impossible pendant une activité.');return;}
     if(getRankIndex(game.player.rank)<getRankIndex(offer.minRank)){notify(`Rang ${offer.minRank} nécessaire.`);return;}
     const b=ensureBank(game);if(b.loan){notify('Remboursez votre prêt actuel avant d’en demander un autre.');return;}
     const total=amount+Math.ceil(amount*BANK_LOAN_INTEREST_RATE);
@@ -1674,16 +1669,15 @@
   }
   function repayLoan(){
     if(!game||game.gameOver)return;
-    if(game.raid||game.job||game.training){notify('Impossible pendant une activité.');return;}
     const b=ensureBank(game);if(!b.loan)return;
     const raw=$('repayAmount').value.trim();
     if(!/^\d+$/.test(raw)||!Number.isSafeInteger(Number(raw))||Number(raw)<1){notify('Montant de remboursement invalide.');return;}
     const amount=Math.min(Number(raw),b.loan.remaining);
     if(game.player.gold<amount){notify('Or en bourse insuffisant pour rembourser.');return;}
     game.player.gold-=amount;b.loan.remaining-=amount;
-    bankActivity('Remboursement du prêt',-amount);
     const settled=b.loan.remaining<=0;
     if(settled)b.loan=null;
+    bankActivity('Remboursement du prêt',-amount);
     logEvent(settled?'Crédit remboursé':'Remboursement du crédit',`${money(amount)} remboursés.${settled?' Prêt intégralement soldé.':''}`,'success');
     saveGame();renderAll();notify(settled?'Prêt intégralement remboursé !':`${money(amount)} remboursés.`);
   }
@@ -1756,10 +1750,10 @@
     $('bankPocket').textContent=money(game.player.gold);
     $('bankLoanAmount').textContent=money(loan?.remaining||0);
     $('bankNextInterest').textContent=formatGameDate(b.nextInterestAt);
-    $('bankLoanOffers').innerHTML=BANK_LOAN_OFFERS.map(o=>`<article class="bank-offer"><div><b>${escapeHtml(o.label)}</b><small>Rang ${o.minRank} minimum · Reçoit ${money(o.amount)} · Rembourse ${money(o.amount+Math.ceil(o.amount*BANK_LOAN_INTEREST_RATE))} en 7 jours</small></div><button class="primary-btn" data-take-loan="${o.amount}" ${loan||game.raid||game.job||getRankIndex(game.player.rank)<getRankIndex(o.minRank)?'disabled':''}>Emprunter</button></article>`).join('');
+    $('bankLoanOffers').innerHTML=BANK_LOAN_OFFERS.map(o=>`<article class="bank-offer"><div><b>${escapeHtml(o.label)}</b><small>Rang ${o.minRank} minimum · Reçoit ${money(o.amount)} · Rembourse ${money(o.amount+Math.ceil(o.amount*BANK_LOAN_INTEREST_RATE))} en 7 jours</small></div><button class="primary-btn" data-take-loan="${o.amount}" ${loan||getRankIndex(game.player.rank)<getRankIndex(o.minRank)?'disabled':''}>Emprunter</button></article>`).join('');
     $('bankLoanRepay').hidden=!loan;
     if(loan){$('bankLoanDue').textContent=`Échéance : ${formatGameDate(loan.dueAt)}${loan.lateApplied?' · EN RETARD':''}`;$('repayAmount').max=String(loan.remaining);}
-    $('bankTransferButtons').querySelectorAll('button').forEach(btn=>btn.disabled=!!(game.raid||game.job));
+    $('bankTransferButtons').querySelectorAll('button').forEach(btn=>btn.disabled=!!game.gameOver);
     $('bankHistory').innerHTML=b.history.length?b.history.slice(0,10).map(entry=>`<div class="history-row"><span>${escapeHtml(entry.label)}<small>${escapeHtml(formatGameDate(entry.at))}</small></span><strong>${entry.amount<0?'−':'+'}${money(Math.abs(entry.amount))}</strong></div>`).join(''):'<p class="shop-empty">Aucune opération bancaire.</p>';
   }
   function renderRecovery(){
@@ -1998,7 +1992,7 @@
     $('financeWallet').textContent=`${p.gold.toLocaleString('fr-FR')} or`;
     $('housingCatalog').innerHTML=HOMES.map(home=>{
       const active=home.id===current.id,net=home.price-resale,canPay=p.gold>=net;
-      return `<article class="housing-card ${active?'current':''}"><div class="housing-card-top"><span class="small-tag">QUALITÉ ${home.tier} / V</span>${active?'<span class="small-tag green">VOTRE LOGEMENT</span>':''}</div><h3>${escapeHtml(home.name)}</h3><p>${escapeHtml(home.description)}</p><div class="housing-details"><span>✚ Guérison</span><strong>${home.recoverySeconds} s</strong></div><div class="housing-details"><span>Prix</span><strong>${home.price.toLocaleString('fr-FR')} or</strong></div><div class="housing-details"><span>Coût net après revente</span><strong>${active?'—':(net>=0?`${net.toLocaleString('fr-FR')} or`:`+${(-net).toLocaleString('fr-FR')} or récupérés`)}</strong></div><button type="button" class="${active?'secondary-btn':'primary-btn'} full-width" data-home-purchase="${home.id}" ${active||!canPay||!!game.raid||!!game.job?'disabled':''}>${active?'Résidence actuelle':game.job?'Au travail':game.raid?'En expédition':!canPay?'Or insuffisant':'Choisir cette résidence'}</button></article>`;
+      return `<article class="housing-card ${active?'current':''}"><div class="housing-card-top"><span class="small-tag">QUALITÉ ${home.tier} / V</span>${active?'<span class="small-tag green">VOTRE LOGEMENT</span>':''}</div><h3>${escapeHtml(home.name)}</h3><p>${escapeHtml(home.description)}</p><div class="housing-details"><span>✚ Guérison</span><strong>${home.recoverySeconds} s</strong></div><div class="housing-details"><span>Prix</span><strong>${home.price.toLocaleString('fr-FR')} or</strong></div><div class="housing-details"><span>Coût net après revente</span><strong>${active?'—':(net>=0?`${net.toLocaleString('fr-FR')} or`:`+${(-net).toLocaleString('fr-FR')} or récupérés`)}</strong></div><button type="button" class="${active?'secondary-btn':'primary-btn'} full-width" data-home-purchase="${home.id}" ${active||!canPay?'disabled':''}>${active?'Résidence actuelle':!canPay?'Or insuffisant':'Choisir cette résidence'}</button></article>`;
     }).join('');
   }
   function sendMail(from,subject,body,extra={}){
