@@ -2661,9 +2661,9 @@
   }
   const MORPH_FOODS=Object.freeze({muscle:'chicken',obese:'boar',frail:'broth'});
   const MORPH_ACTIVITIES=Object.freeze({muscle:'gym',obese:'buffet',frail:'study'});
-  // Si l'activité correspondant à la préférence est fermée, les PNJ
-  // choisissent une autre activité réellement OUVERTE, sans passer outre les
-  // fermetures du propriétaire. La préférence reste mémorisée pour l'avenir.
+  // Les PNJ indépendants peuvent choisir une autre activité ouverte si
+  // leur activité préférée est fermée. Les guildes suivent leur directive
+  // strictement dans guildFundTraining, sans activité de repli.
   function availableNpcTrainingKey(morph){
     const wanted=MORPH_ACTIVITIES[morph];
     if(establishmentIsOpen(wanted))return wanted;
@@ -2839,10 +2839,10 @@
   }
   function guildFundTraining(g){
     if(g.dissolved||game.gameOver||game.season?.finished)return false;
-    const preferredKey=MORPH_ACTIVITIES[guildMorphPreference(g)];
-    const key=availableNpcTrainingKey(guildMorphPreference(g)),a=TRAINING_ACTIVITIES[key];
-    if(!a)return false;
-    const fallback=key!==preferredKey;
+    // Une séance financée par le chef doit suivre la directive de la guilde.
+    // Si l'établissement correspondant est fermé, attendre sa réouverture.
+    const key=MORPH_ACTIVITIES[guildMorphPreference(g)],a=TRAINING_ACTIVITIES[key];
+    if(!a||!establishmentIsOpen(key))return false;
     const ids=(g.memberIds||[]).filter(id=>id==='player'||!!npcById(id));
     if(!ids.length)return false;
     // Rotation équitable des membres ; le chef participe lui aussi à l'évolution.
@@ -2864,12 +2864,12 @@
       if(id==='player'){
         const durationMs=trainingDurationMs();
         game.training={key,durationMs,remainingMs:durationMs,paidByGuild:g.id};
-        logEvent('Entraînement de guilde',`${g.leader} finance votre séance de ${a.name.toLowerCase()}${fallback?' (seule activité disponible)':' selon sa préférence '+MORPHS[g.morphPreference].name}.`,'guild');
+        logEvent('Entraînement de guilde',`${g.leader} finance votre séance de ${a.name.toLowerCase()} selon sa préférence ${MORPHS[g.morphPreference].name}.`,'guild');
       }else{
         member.npcTraining={key,startedAt:game.worldMinutes,
           endsAt:game.worldMinutes+TRAINING_WORLD_MINUTES,paidByGuild:g.id};
       }
-      addGuildNews(g,`${g.leader} finance ${a.name.toLowerCase()} pour ${member.name}${fallback?' (activité de repli)':''} (${cost?money(cost):'gratuit · établissement du joueur'}).`,'info');
+      addGuildNews(g,`${g.leader} finance ${a.name.toLowerCase()} pour ${member.name} (${cost?money(cost):'gratuit · établissement du joueur'}).`,'info');
       return true;
     }
     return false;
