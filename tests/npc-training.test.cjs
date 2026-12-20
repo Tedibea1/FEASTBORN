@@ -48,8 +48,8 @@ const checks = `
   assert.equal(free.npcTraining.key,'study');
   game.worldMinutes=free.npcTraining.endsAt;
   assert.ok(npcFinishTraining(free));
-  assert.equal(free.rank,'A');
-  assert.equal(free.morphProgress,5023);
+  assert.equal(free.rank,'S');
+  assert.equal(free.morphProgress,4503);
   assert.equal(npcFinishTraining(free),false);
   setOpen(['gym','buffet']);
   assert.ok(npcBeginTraining(free,true));assert.equal(free.npcTraining.key,'gym');
@@ -84,7 +84,62 @@ const checks = `
   assert.ok(guildFundTraining(g));
   assert.equal(members[0].npcTraining,null);
   assert.equal(members[1].npcTraining.key,'study');
-  console.log('OK : 50 PNJ, 6 ordres, 8 combinaisons, sauvegardes, rang A, guildes, blessures et réouverture.');
+
+  // Déblocage S : progression exacte, bonus, images et maintien au rang maximal.
+  for(const cls of Object.keys(CLASSES)){
+    for(const route of MORPH_KEYS){
+      const p=createCharacter('Test',cls,'Femme','free','power').player;
+      for(const [rank,points,next] of [['E',100,'D'],['D',180,'C'],['C',260,'B'],['B',380,'A'],['A',520,'S']]){
+        assert.equal(p.rank,rank);
+        morphProgress(p,route,points-1,false);
+        assert.equal(p.rank,rank);
+        const before=p.power;
+        morphProgress(p,route,1,false);
+        assert.equal(p.rank,next);
+        assert.ok(p.power>before);
+      }
+      assert.equal(p.morphProgress,0);
+      for(const key of STAT_KEYS)assert.equal(morphBonusStats(p)[key],(MORPHS[route].bonuses[key]||0)*5);
+      assert.equal(spriteAssetPaths(p).primary,'assets/characters/'+CLASS_SPRITE_DIRS[cls]+'/'+MORPH_SPRITE_DIRS[route]+'/S.png');
+      assert.ok(morphSummaryHtml(p).includes('width:100%'));
+      assert.ok(!morphSummaryHtml(p).includes('Infinity'));
+      morphProgress(p,route,999,false);
+      assert.equal(p.rank,'S');assert.equal(p.morphProgress,999);
+      ensureMorph(p);assert.equal(p.rank,'S');
+      assert.ok(qualifiedForDungeon([p,p,p],'S'));
+      assert.ok(Number.isFinite(guildSuccessChance('S',[p,p,p])));
+      const available=SHOP_ITEMS.filter(i=>i.rank==='S');
+      assert.ok(available.length>0);
+      assert.ok(available.every(i=>getRankIndex(i.rank)<=getRankIndex(p.rank)));
+      const alternative=MORPH_KEYS.find(r=>r!==route);
+      morphProgress(p,alternative,120,false);
+      assert.equal(p.rank,'E');assert.equal(p.morph,null);
+    }
+  }
+  // Un PNJ riche de rang S peut réellement acheter et porter des équipements S.
+  const buyer=game.population.find(n=>npcGearStyle(n)==='optimiseur');
+  assert.ok(buyer);
+  buyer.rank='S';buyer.morph='muscle';buyer.gold=100000;
+  buyer.inventory=[];buyer.equipment=emptyEquipment();recalcPower(buyer);
+  for(let i=0;i<3;i++)assert.ok(npcBuyEquipment(buyer));
+  assert.ok(SLOTS.every(slot=>ITEM_BY_ID[buyer.equipment[slot]]?.rank==='S'));
+  const guildTeam=[buyer,buyer,buyer];
+  g.gold=1000000;g.style='audacieuse';
+  assert.equal(guildRankFor(g,guildTeam),'S');
+  // Les points conservés au rang A passent au rang S dès le chargement.
+  const old=game.player;
+  old.rank='A';old.morph='obese';old.morphProgress=585;
+  const oldNpc=game.population[0];
+  oldNpc.rank='A';oldNpc.morph='muscle';oldNpc.morphProgress=520;
+  const notYet=game.population[1];notYet.rank='A';notYet.morph='frail';notYet.morphProgress=519;
+  game=JSON.parse(JSON.stringify(game));
+  normalizeGame(game);
+  assert.equal(game.player.rank,'S');assert.equal(game.player.morphProgress,65);
+  assert.equal(game.population[0].rank,'S');assert.equal(game.population[0].morphProgress,0);
+  assert.equal(game.population[1].rank,'A');assert.equal(game.population[1].morphProgress,519);
+  normalizeGame(game);assert.equal(game.player.rank,'S');assert.equal(game.player.morphProgress,65);
+  console.log('OK : rang S pour les 18 combinaisons classe/morphologie, progression, équipement, donjons, sauvegardes et réinitialisation.');
+  console.log('OK : 50 PNJ, 6 ordres, 8 combinaisons, sauvegardes, rang S, guildes, blessures et réouverture.');
 `;
 vm.runInNewContext(source.slice(0,source.indexOf(boot))+checks+'\n})();', {
   assert, console, performance, document:{addEventListener(){},getElementById(){return {addEventListener(){}};}},

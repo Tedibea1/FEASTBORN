@@ -99,8 +99,7 @@
     const st=effectiveStats(p);
     return STAT_KEYS.map(key=>`<div class="fb-stat-card"><small>${STAT_LABELS[key]}</small><strong>${rrbText(st[key])}</strong></div>`).join('');
   }
-  // Source : FEASTBORN V1.4. Progression E→D puis D→C→B→A.
-  // S est volontairement VERROUILLÉ ; les gains continuent d'être mémorisés en A.
+  // Progression E→D→C→B→A→S. Les gains sont conservés au rang maximal.
   const MORPH_GOALS=Object.freeze({E:100,D:180,C:260,B:380,A:520,S:Infinity});
   const MORPHS=Object.freeze({
     muscle:Object.freeze({name:'Musclée',icon:'💪',bonuses:Object.freeze({force:8,rapidite:6})}),
@@ -109,11 +108,11 @@
   });
   const MORPH_KEYS=Object.keys(MORPHS);
   const MORPH_SEEDS=()=>({muscle:0,obese:0,frail:0});
-  const MAX_MORPH_RANK='A';
+  const MAX_MORPH_RANK='S';
   function morphLabel(p){return p?.morph&&MORPHS[p.morph]?MORPHS[p.morph].name:'Mince';}
   function morphBonusStats(p){
     const bonuses=MORPHS[p?.morph]?.bonuses||{};
-    const level=Math.max(0,Math.min(4,getRankIndex(p?.rank)));
+    const level=Math.max(0,Math.min(getRankIndex(MAX_MORPH_RANK),getRankIndex(p?.rank)));
     return Object.fromEntries(STAT_KEYS.map(k=>[k,(bonuses[k]||0)*level]));
   }
   function morphTotals(p){
@@ -123,13 +122,12 @@
       return {goal:MORPH_GOALS.E,value:Math.max(0,seeds[best]||0),label:`Éveil : ${MORPHS[best].name}`,best};
     }
     const isMax=p.rank===MAX_MORPH_RANK;
-    return {goal:MORPH_GOALS[p.rank],value:Math.max(0,p.morphProgress||0),label:isMax?'Rang S verrouillé · Progression conservée':`Vers le rang ${RANKS[getRankIndex(p.rank)+1]}`,best:p.morph};
+    return {goal:MORPH_GOALS[p.rank],value:Math.max(0,p.morphProgress||0),label:isMax?'Rang S · Rang maximal':`Vers le rang ${RANKS[getRankIndex(p.rank)+1]}`,best:p.morph};
   }
   function ensureMorph(person){
     if(!person)return;
     if(!MORPHS[person.morph])person.morph=null;
     if(!RANKS.includes(person.rank))person.rank='E';
-    if(person.rank==='S')person.rank=MAX_MORPH_RANK;
     if(person.rank==='E')person.morph=null;
     if(!person.morph&&person.rank!=='E')person.rank='E';
     person.morphSeeds=person.morphSeeds&&typeof person.morphSeeds==='object'?person.morphSeeds:MORPH_SEEDS();
@@ -137,6 +135,16 @@
     person.morphProgress=Number.isFinite(person.morphProgress)?Math.max(0,person.morphProgress):0;
     person.morphReset=Number.isFinite(person.morphReset)?clamp(person.morphReset,0,100):0;
     if(person.rank==='E')person.morphReset=0;
+  }
+  // Même règle pour les gains ordinaires et les points A accumulés avant le déblocage.
+  function advanceMorphRank(person){
+    const oldRank=person.rank;
+    if(!person.morph||person.rank==='E')return false;
+    while(person.rank!==MAX_MORPH_RANK&&person.morphProgress>=MORPH_GOALS[person.rank]){
+      person.morphProgress-=MORPH_GOALS[person.rank];
+      person.rank=RANKS[getRankIndex(person.rank)+1];
+    }
+    return oldRank!==person.rank;
   }
   function morphProgress(person,route,amount,announce=true){
     if(!person||!MORPHS[route]||!Number.isFinite(amount)||amount<=0)return false;
@@ -152,11 +160,8 @@
     }else if(route===person.morph){
       person.morphReset=clamp(person.morphReset-amount*1.3,0,100);
       person.morphProgress+=amount;
-      while(person.rank!==MAX_MORPH_RANK&&person.morphProgress>=MORPH_GOALS[person.rank]){
-        person.morphProgress-=MORPH_GOALS[person.rank];
-        person.rank=RANKS[getRankIndex(person.rank)+1];
-      }
-      // Au rang A, les points continuent à s'accumuler sans promotion en S.
+      advanceMorphRank(person);
+      // Au rang S, les points continuent à s'accumuler sans promotion supplémentaire.
     }else{
       person.morphReset=clamp(person.morphReset+amount*.9,0,100);
       if(person.morphReset>=100){
@@ -711,7 +716,7 @@
     // Branches chétives : D/C utilisent D.png, B/A utilisent B.png,
     // et S possède son propre sprite. Si C.png ou A.png sont ajoutés plus
     // tard, ils remplacent automatiquement les images partagées.
-    // Tous les sprites S sont prêts mais le rang S reste verrouillé dans morphProgress().
+    // Le rang S dispose de son illustration pour les trois morphologies.
     const frailFallback=rank==='A'||rank==='B'||rank==='S'?'B':'D';
     const fallback=base+route+'/'+(route==='chetive'?frailFallback:rank==='S'?'A':rank)+'.png';
     return {primary,fallback,last:common};
@@ -2731,7 +2736,7 @@
   }
   function npcBeginTraining(npc,independent){
     if(!independent||npc.npcTraining||npc.injuryRemainingMs>0||anyRaidUsesNpc(npc.id))return false;
-    // Aucun plafond de rang : le rang A peut entretenir ou changer de voie.
+    // Aucun plafond d'activité : le rang S peut entretenir ou changer de voie.
     const key=availableNpcTrainingKey(npc);
     const a=TRAINING_ACTIVITIES[key];
     if(!a||npc.hunger<20&&key!=='buffet')return false;
@@ -2865,7 +2870,7 @@
       }else if(!npcReady(member))continue;
       const key=id==='player'?(establishmentIsOpen(directiveKey)?directiveKey:null):availableNpcTrainingKey(member,g);
       const a=TRAINING_ACTIVITIES[key];
-      // Le rang A reste éligible comme les autres rangs.
+      // Le rang S reste éligible comme les autres rangs.
       if(!a||member.hunger<20&&key!=='buffet')continue;
       // La propriété personnelle rend la séance du joueur gratuite,
       // même si son chef la programme ; les autres membres restent facturés.
@@ -3990,7 +3995,9 @@
     if(!Number.isFinite(p.basePower))p.basePower=Math.max(1,p.power-itemPower(p));
     ensureCoreStats(p);
     if(!Number.isFinite(p.xp)||p.xp<0)p.xp=0;
-    ensureMorph(p);recalcPower(p);
+    ensureMorph(p);
+    if(!g.gameOver&&!g.season?.finished)advanceMorphRank(p);
+    recalcPower(p);
     if(!Array.isArray(g.population)||!g.population.length)g.population=createPopulation();
     if(!Number.isFinite(g.nextNpcWorldMinute))g.nextNpcWorldMinute=g.worldMinutes+NPC_STEP_MINUTES;
     if(!Number.isFinite(g.nextNpcLifeMinute))g.nextNpcLifeMinute=g.worldMinutes+NPC_LIFE_STEP_MINUTES;
@@ -4064,6 +4071,8 @@
       if(!Number.isFinite(npc.rep))npc.rep=0;
       if(!Number.isFinite(npc.xp))npc.xp=0;
       ensureMorph(npc);
+      if(!g.gameOver&&!g.season?.finished)advanceMorphRank(npc);
+      recalcPower(npc);
       if(!Number.isFinite(npc.totalRaids))npc.totalRaids=0;
       if(!Number.isFinite(npc.injuryRemainingMs))npc.injuryRemainingMs=0;
       if(!Number.isFinite(npc.totalInjuries))npc.totalInjuries=0;
@@ -4466,10 +4475,10 @@
   function morphSummaryHtml(person){
     ensureMorph(person);
     const info=morphTotals(person),rankE=person.rank==='E',max=person.rank===MAX_MORPH_RANK;
-    const progress=Math.min(100,100*info.value/info.goal);
-    return `<div class="fb-morph-summary"><div class="fb-morph-heading"><strong>🧬 ${escapeHtml(morphLabel(person))} · Rang ${person.rank}</strong><small>${max?'🔒 Rang S indisponible':escapeHtml(info.label)}</small></div>
+    const progress=max?100:Math.min(100,100*info.value/info.goal);
+    return `<div class="fb-morph-summary"><div class="fb-morph-heading"><strong>🧬 ${escapeHtml(morphLabel(person))} · Rang ${person.rank}</strong><small>${escapeHtml(info.label)}</small></div>
       <div class="fb-morph-progress"><span style="width:${progress}%"></span></div>
-      <small class="fb-morph-sub">${Math.round(info.value)} / ${info.goal} pts ${max?'(points conservés au-delà de 520)':''}</small>
+      <small class="fb-morph-sub">${max?`${Math.round(info.value)} pts supplémentaires conservés`:`${Math.round(info.value)} / ${info.goal} pts`}</small>
       ${rankE?`<div class="fb-morph-paths">${MORPH_KEYS.map(route=>`<div><span>${MORPHS[route].icon} ${MORPHS[route].name}</span><b>${Math.round(person.morphSeeds[route])} / 100</b></div>`).join('')}</div>`:
         `<div class="fb-morph-reset"><span>🔄 Réinitialisation</span><b>${rrbText(person.morphReset)} %</b></div><div class="fb-morph-progress fb-morph-reset-track"><span style="width:${person.morphReset}%"></span></div>`}
       </div>`;
@@ -4515,9 +4524,10 @@
     $('cvWinRateFill').style.width=successRate+'%';
     $('cvWinRateGauge').setAttribute('aria-valuenow',String(successRate));
     const morph=morphTotals(p);
-    const pct=Math.min(100,Math.round(100*morph.value/morph.goal));
-    $('cvExperience').textContent=p.rank==='A'?'S bloqué':`${pct} %`;
-    $('cvExperience').title=`${morph.label} : ${fmt(morph.value)} / ${fmt(morph.goal)} points`;
+    const max=p.rank===MAX_MORPH_RANK;
+    const pct=max?100:Math.min(100,Math.round(100*morph.value/morph.goal));
+    $('cvExperience').textContent=max?'MAX':`${pct} %`;
+    $('cvExperience').title=max?`${morph.label} : ${fmt(morph.value)} points supplémentaires`:`${morph.label} : ${fmt(morph.value)} / ${fmt(morph.goal)} points`;
     $('cvXpBar').style.width=pct+'%';
     $('cvXpBar').parentElement.title=$('cvExperience').title;
     $('cvRankRows').innerHTML=playerRankTable();
@@ -4599,8 +4609,9 @@
     $('repStat').textContent=p.rep.toLocaleString('fr-FR');
     const morph=morphTotals(p);
     $('xpStat').innerHTML=`${Math.round(morph.value).toLocaleString('fr-FR')} <small>pts</small>`;
-    $('xpNote').textContent=`${morph.label} · ${Math.round(morph.value)} / ${morph.goal}`;
-    $('xpProgress').style.width=Math.min(100,morph.value/morph.goal*100)+'%';
+    const max=p.rank===MAX_MORPH_RANK;
+    $('xpNote').textContent=max?`${morph.label} · ${Math.round(morph.value)} pts supplémentaires`:`${morph.label} · ${Math.round(morph.value)} / ${morph.goal}`;
+    $('xpProgress').style.width=(max?100:Math.min(100,morph.value/morph.goal*100))+'%';
     renderMorphDashboard();
     $('clockText').textContent=game.mode==='season'?`${stamp()} · Saison ${game.season?.finished?'terminée':'1 an'}`:stamp();
     renderInjury();renderCV();renderFoodUi();
