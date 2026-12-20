@@ -1352,8 +1352,8 @@
   function npcPublicTrait(npc){
     const feminine={prudent:'Prudente',cupide:'Cupide',temeraire:'Téméraire',fidele:'Fidèle',ambitieux:'Ambitieuse',pragmatique:'Pragmatique'};
     const personality=npcCareerTrait(npc);
-    const preference=MORPHS[npcMorphPreference(npc)]?.name||'Non précisée';
-    return `${feminine[personality]||personality} · Préfère ${preference.toLowerCase()}`;
+    const preferences=npcMorphPreferences(npc).map(route=>MORPHS[route].name.toLowerCase()).join(' → ');
+    return `${feminine[personality]||personality} · ${preferences}`;
   }
   function showNpcProfile(id){
     if(!game)return;
@@ -2647,21 +2647,31 @@
     if(!MORPHS[npc?.morphPreference])npc.morphPreference=MORPH_KEYS[stableGearHash(String(npc.id)+'-morphologie')%MORPH_KEYS.length];
     return npc.morphPreference;
   }
+  // Ordre individuel stable : conserve la préférence historique et complète les deux autres.
+  function npcMorphPreferences(npc){
+    const first=npcMorphPreference(npc);
+    const saved=Array.isArray(npc.morphPreferences)?npc.morphPreferences:[];
+    const rest=saved.filter((route,i)=>MORPH_KEYS.includes(route)&&route!==first&&saved.indexOf(route)===i);
+    const missing=MORPH_KEYS.filter(route=>route!==first&&!rest.includes(route));
+    if(rest.length===0&&stableGearHash(String(npc.id)+'-morphologie-secondaire')%2)missing.reverse();
+    npc.morphPreferences=[first,...rest,...missing];
+    return npc.morphPreferences;
+  }
   function ensureNpcLife(npc,worldMinutes){
-    npcMorphPreference(npc);
+    npcMorphPreferences(npc);
     if(!Number.isFinite(npc.nextNpcLifeAt))npc.nextNpcLifeAt=worldMinutes+randomInt(10,65);
     if(npc.npcTraining && (!TRAINING_ACTIVITIES[npc.npcTraining.key]||!Number.isFinite(npc.npcTraining.endsAt)))npc.npcTraining=null;
     if(npc.npcTraining && !Number.isFinite(npc.npcTraining.startedAt))npc.npcTraining.startedAt=npc.npcTraining.endsAt-TRAINING_WORLD_MINUTES;
   }
   const MORPH_FOODS=Object.freeze({muscle:'chicken',obese:'boar',frail:'broth'});
   const MORPH_ACTIVITIES=Object.freeze({muscle:'gym',obese:'buffet',frail:'study'});
-  // Les PNJ indépendants peuvent choisir une autre activité ouverte si
-  // leur activité préférée est fermée. Les guildes suivent leur directive
-  // strictement dans guildFundTraining, sans activité de repli.
-  function availableNpcTrainingKey(morph){
-    const wanted=MORPH_ACTIVITIES[morph];
-    if(establishmentIsOpen(wanted))return wanted;
-    return Object.keys(TRAINING_ACTIVITIES).find(key=>establishmentIsOpen(key))||null;
+  // Les indépendants suivent leur ordre personnel. Un membre suit d'abord
+  // sa guilde si sa salle est ouverte, puis son propre ordre individuel.
+  // Une fermeture ne modifie jamais les préférences enregistrées.
+  function availableNpcTrainingKey(npc,guild=null){
+    const personal=npcMorphPreferences(npc);
+    const routes=guild?[guildMorphPreference(guild),...personal]:personal;
+    return routes.map(route=>MORPH_ACTIVITIES[route]).find(key=>establishmentIsOpen(key))||null;
   }
   // Répartition fixe des neuf guildes : trois par morphologie.
   // Les identifiants restent inchangés pour mettre aussi à jour les parties existantes.
@@ -2685,7 +2695,11 @@
     return owner?guildMorphPreference(owner):npcMorphPreference(npc);
   }
   function npcDesiredFood(npc,independent){
-    const pref=independent?npcMorphPreference(npc):memberMorphDirective(npc);
+    const guild=independent?null:findGuildByMember(npc.id);
+    // Après une fermeture, éviter que les repas habituels annulent le
+    // changement de voie produit par les séances de repli.
+    const key=availableNpcTrainingKey(npc,guild?.dissolved?null:guild);
+    const pref=TRAINING_ACTIVITIES[key]?.route||(independent?npcMorphPreference(npc):memberMorphDirective(npc));
     return [MORPH_FOODS[pref],'bread','chicken','boar','broth'].filter((key,i,a)=>key&&a.indexOf(key)===i);
   }
   function npcEatProvision(npc,foodKey){
@@ -2717,7 +2731,8 @@
   }
   function npcBeginTraining(npc,independent){
     if(!independent||npc.npcTraining||npc.injuryRemainingMs>0||anyRaidUsesNpc(npc.id))return false;
-    const key=availableNpcTrainingKey(npcMorphPreference(npc));
+    // Aucun plafond de rang : le rang A peut entretenir ou changer de voie.
+    const key=availableNpcTrainingKey(npc);
     const a=TRAINING_ACTIVITIES[key];
     if(!a||npc.hunger<20&&key!=='buffet')return false;
     // Réserver des pièces pour les prochains repas : l'entraînement
@@ -2800,8 +2815,9 @@
     const id=member===game.player?'player':member.id;
     const raiding=id==='player'?!!game.raid:anyRaidUsesNpc(id);
     // En donjon, seules les provisions déjà emportées peuvent être consommées.
-    const choices=[MORPH_FOODS[guildMorphPreference(g)],'bread','chicken','boar','broth']
-      .filter((key,i,a)=>key&&a.indexOf(key)===i);
+    const choices=member===game.player
+      ?[MORPH_FOODS[guildMorphPreference(g)],'bread','chicken','boar','broth'].filter((key,i,a)=>key&&a.indexOf(key)===i)
+      :npcDesiredFood(member,false);
     // En mission, les PNJ ne mangent que les aliments qu'ils portent.
     // Hors raid, le chef privilégie d'abord son aliment cible : un pain déjà
     // en réserve ne doit pas court-circuiter la directive morphologique.
@@ -2833,10 +2849,10 @@
   }
   function guildFundTraining(g){
     if(g.dissolved||game.gameOver||game.season?.finished)return false;
-    // Une séance financée par le chef doit suivre la directive de la guilde.
-    // Si l'établissement correspondant est fermé, attendre sa réouverture.
-    const key=MORPH_ACTIVITIES[guildMorphPreference(g)],a=TRAINING_ACTIVITIES[key];
-    if(!a||!establishmentIsOpen(key))return false;
+    // La directive reste prioritaire tant que sa salle est ouverte.
+    // Les PNJ se rabattent individuellement sur une autre salle en cas de fermeture ;
+    // le joueur conserve les restrictions de guilde existantes.
+    const directiveKey=MORPH_ACTIVITIES[guildMorphPreference(g)];
     const ids=(g.memberIds||[]).filter(id=>id==='player'||!!npcById(id));
     if(!ids.length)return false;
     // Rotation équitable des membres ; le chef participe lui aussi à l'évolution.
@@ -2847,7 +2863,10 @@
       if(id==='player'){
         if(game.raid||game.job||game.training||member.injuryRemainingMs>0)continue;
       }else if(!npcReady(member))continue;
-      if(member.hunger<20&&key!=='buffet')continue;
+      const key=id==='player'?(establishmentIsOpen(directiveKey)?directiveKey:null):availableNpcTrainingKey(member,g);
+      const a=TRAINING_ACTIVITIES[key];
+      // Le rang A reste éligible comme les autres rangs.
+      if(!a||member.hunger<20&&key!=='buffet')continue;
       // La propriété personnelle rend la séance du joueur gratuite,
       // même si son chef la programme ; les autres membres restent facturés.
       const cost=id==='player'&&establishmentOwned(key)?0:a.cost;
@@ -2874,7 +2893,7 @@
       const member=guildMemberRecord(id);
       if(member&&guildFeedMember(g,member))fed++;
     }
-    if(fed)addGuildNews(g,`${fed} repas pris en charge selon la préférence ${MORPHS[guildMorphPreference(g)].name}.`,'info');
+    if(fed)addGuildNews(g,`${fed} repas pris en charge par la guilde.`,'info');
     // Les raids conservent la priorité la plupart du temps ; régulièrement,
     // une séance remplace une occasion de départ sans immobiliser toute la guilde.
     const training= Math.random()<.36 && guildFundTraining(g);
