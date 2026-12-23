@@ -13,8 +13,13 @@
 <link href="css/feastborn-v13-1-5-npc-public.css" rel="stylesheet"/>
 <link href="css/feastborn-v15-nettete.css" rel="stylesheet"/>
 <link href="css/feastborn-v16-npc-compact.css" rel="stylesheet"/>
+<link href="css/i18n.css" rel="stylesheet"/>
 </head>
 <body>
+<div class="feast-language-gate" id="feastLanguageGate" hidden data-i18n-static role="dialog" aria-modal="true" aria-labelledby="feastLanguageTitle">
+  <div class="feast-language-panel"><h2 id="feastLanguageTitle">Choisissez une langue / Choose a language</h2>
+  <div class="feast-lang-group" role="group" aria-label="Langue / Language"><button type="button" lang="fr" data-feast-lang="fr">Français</button><button type="button" lang="en" data-feast-lang="en">English</button></div></div>
+</div>
 <div class="app-shell" hidden="" id="app">
 <header class="desktop-header">
 <div class="header-upper">
@@ -31,7 +36,7 @@
   <div class="header-hunger-head"><span>🍽️ SATIÉTÉ</span><strong id="headerHungerValue">100/100</strong></div>
   <div class="header-hunger-track" id="headerHungerGauge" role="progressbar" aria-label="Satiété de votre aventurière" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span id="headerHungerFill"></span></div>
 </div>
-<div class="header-tools"><span class="clock-pill" id="clockText">Jour 1 · 08:00</span><div class="audio-controls"><button class="header-tool sound-tool" id="audioBtn" type="button" aria-expanded="false" aria-controls="audioPanel" title="Paramètres du son">🔊 Sons</button><div class="audio-panel" id="audioPanel" hidden role="group" aria-label="Réglages audio"><strong>Ambiance sonore</strong><label class="audio-enable"><input type="checkbox" id="audioEnabled" checked> Activer les sons</label><label class="audio-volume-label" for="audioVolume">Volume <output id="audioVolumeValue">40 %</output></label><input type="range" id="audioVolume" min="0" max="100" step="5" value="40" aria-label="Volume des effets sonores"><button class="audio-preview" type="button" id="audioTest">♪ Tester un son</button><small>Mélodie de Guild Master + effets · aucun fichier externe</small></div></div><div class="sim-speed-control" role="group" aria-label="Vitesse de simulation" title="Accélère tout le monde : guildes, donjons, économie et temps du jeu">
+<div class="header-tools"><div class="feast-lang-group" data-i18n-static role="group" aria-label="Langue / Language"><button type="button" lang="fr" data-feast-lang="fr" title="Français">FR</button><button type="button" lang="en" data-feast-lang="en" title="English">EN</button></div><span class="clock-pill" id="clockText">Jour 1 · 08:00</span><div class="audio-controls"><button class="header-tool sound-tool" id="audioBtn" type="button" aria-expanded="false" aria-controls="audioPanel" title="Paramètres du son">🔊 Sons</button><div class="audio-panel" id="audioPanel" hidden role="group" aria-label="Réglages audio"><strong>Ambiance sonore</strong><label class="audio-enable"><input type="checkbox" id="audioEnabled" checked> Activer les sons</label><label class="audio-volume-label" for="audioVolume">Volume <output id="audioVolumeValue">40 %</output></label><input type="range" id="audioVolume" min="0" max="100" step="5" value="40" aria-label="Volume des effets sonores"><button class="audio-preview" type="button" id="audioTest">♪ Tester un son</button><small>Mélodie de Guild Master + effets · aucun fichier externe</small></div></div><div class="sim-speed-control" role="group" aria-label="Vitesse de simulation" title="Accélère tout le monde : guildes, donjons, économie et temps du jeu">
     <span class="sim-speed-label" aria-hidden="true">⏩ Vitesse</span>
     <button type="button" class="sim-speed-button active" data-sim-speed="1" aria-pressed="true" title="Vitesse normale">×1</button>
     <button type="button" class="sim-speed-button" data-sim-speed="2" aria-pressed="false" title="Simulation deux fois plus rapide">×2</button>
@@ -372,6 +377,7 @@
 <h1>FEASTBORN</h1>
 <p>Chaque partie est un univers indépendant. Reprenez une aventure ou repartez du jour 1.</p>
 </div>
+<div class="feast-language-menu"><div class="feast-lang-group" data-i18n-static role="group" aria-label="Langue / Language"><button type="button" lang="fr" data-feast-lang="fr" title="Français">FR</button><button type="button" lang="en" data-feast-lang="en" title="English">EN</button></div></div>
 <div class="welcome-actions" id="welcomeActions">
 <div class="save-head"><h2>Mes parties</h2><span class="small-tag" id="saveCount">0 PARTIE</span></div>
 <div aria-live="polite" class="save-list" id="saveList"></div>
@@ -423,6 +429,8 @@
 </div>
 </div>
 <div aria-live="polite" class="toast" id="toast" role="status"></div>
+<script src="js/i18n-dictionary.js"></script>
+<script src="js/i18n.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.150.1/three.min.js"></script>
 <script src="js/world.js"></script>
 <script src="js/desktop.js"></script>

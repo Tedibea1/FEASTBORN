@@ -20,13 +20,18 @@ function vec(pt){return new THREE.Vector3(pt[0],0,pt[1]);}
 function material(color,roughness=.8){return new THREE.MeshStandardMaterial({color,roughness,metalness:.035,flatShading:true});}
 function mesh(geo,mat,x=0,y=0,z=0){const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;return o;}
 function box(w,h,d,color,x=0,y=h/2,z=0){return mesh(new THREE.BoxGeometry(w,h,d),material(color),x,y,z);}
-function makeLabel(label,textColor='#f5f5f8',small=false){
-  const cv=document.createElement('canvas');cv.width=512;cv.height=128;const cx=cv.getContext('2d');
+function paintLabel(cv,label,textColor,small){
+  const cx=cv.getContext('2d');cx.clearRect(0,0,512,128);
   cx.fillStyle='rgba(12,25,42,.85)';cx.beginPath();cx.roundRect(9,14,494,102,17);cx.fill();
   cx.strokeStyle='rgba(227,238,255,.35)';cx.lineWidth=2;cx.stroke();
   cx.fillStyle=textColor;cx.font=`bold ${small?32:36}px system-ui`;
   cx.textAlign='center';cx.textBaseline='middle';cx.fillText(label,256,65,474);
+}
+function makeLabel(label,textColor='#f5f5f8',small=false,localize=true){
+  const cv=document.createElement('canvas');cv.width=512;cv.height=128;
+  paintLabel(cv,localize?(window.FeastbornI18n?.translate(label)||label):label,textColor,small);
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthTest:false}));
+  if(localize)s.userData.fbLabel={cv,label,textColor,small};
   s.scale.set(small?3.0:3.9,small?.75:.94,1);return s;
 }
 function terrain(){
@@ -77,7 +82,7 @@ function addGuildBuilding(g,i){
   const panes=new THREE.MeshBasicMaterial({color:0xcef1f8});
   for(let k=0;k<lv+1;k++)for(const x of [-.65,0,.65])group.add(mesh(new THREE.BoxGeometry(.36,.24,.035),panes,x,.57+k*.52,.847));
   group.add(box(.65,.85,.09,0x334d62,0,.43,.88));
-  const lab=makeLabel(g.name||'Guilde','#fff',true);lab.position.set(0,height+1.12,0);group.add(lab);
+  const lab=makeLabel(g.name||'Guilde','#fff',true,!g.name);lab.position.set(0,height+1.12,0);group.add(lab);
   world.add(group);return{group,name:g.name,level:lv};
 }
 function addInstitution(name,pos,color,h=2.2){
@@ -241,5 +246,11 @@ function setGame(g){game=g;if(!ready)init();if(!ready)return;
   if(game){syncStructures();syncTokens(activeRaids(),makeRoster());updateLights();}resize();
 }
 window.FeastbornWorld={setGame,resize,isReady:()=>ready,getMetrics:()=>({tokens:idleModels.size,expeditions:raidModels.size,guilds:guildModels.size,ready})};
+document.addEventListener('feastborn:language',()=>{
+  if(!ready||!scene)return;scene.traverse(o=>{const data=o.userData?.fbLabel;if(!data)return;
+    paintLabel(data.cv,window.FeastbornI18n?.translate(data.label)||data.label,data.textColor,data.small);
+    o.material.map.needsUpdate=true;
+  });
+});
 window.addEventListener('DOMContentLoaded',init);
 })();
